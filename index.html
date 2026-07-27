@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NO Ads Tasbih</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c1e1b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0c1e1b;
+    --bg-1:#123330;
+    --bg-2:#173f3b;
+    --gold:#c9a24a;
+    --gold-soft:#e8cf8a;
+    --ivory:#eee6d3;
+    --ivory-dim:#b9c2bd;
+    --teal-line:rgba(201,162,74,0.25);
+    --danger:#c0654b;
+    --font-scale:1;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, var(--bg-2), var(--bg-0) 60%);
+    color:var(--ivory);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* faint geometric lattice backdrop, evokes mosque tilework */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(45deg, var(--teal-line) 0, var(--teal-line) 1px, transparent 1px, transparent 42px),
+      repeating-linear-gradient(-45deg, var(--teal-line) 0, var(--teal-line) 1px, transparent 1px, transparent 42px);
+    opacity:0.35;
+    pointer-events:none;
+    z-index:0;
+  }
+  .app{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    padding:28px 20px 40px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  header{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .brand{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;
+    letter-spacing:0.03em;
+    color:var(--gold-soft);
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .brand span{color:var(--ivory-dim); font-size:13px; display:block; font-family:'Inter'; letter-spacing:0.12em; text-transform:uppercase; margin-top:-2px;}
+  .icon-btn{
+    background:none;
+    border:1px solid var(--teal-line);
+    color:var(--ivory-dim);
+    border-radius:10px;
+    width:36px;
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    transition:all .2s ease;
+  }
+  .icon-btn:hover{border-color:var(--gold); color:var(--gold-soft);}
+  .icon-btn:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+
+  /* reading panel */
+  .reading-panel{
+    width:100%;
+    min-height:88px;
+    margin-top:18px;
+    border-radius:16px;
+    border:1px solid var(--teal-line);
+    background:rgba(255,255,255,0.02);
+    padding:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+  }
+  .reading-panel.empty{
+    color:var(--ivory-dim);
+    font-size:calc(14px * var(--font-scale));
+    font-style:italic;
+  }
+  .reading-arabic{
+    font-family:'Amiri Quran','Amiri',serif;
+    font-size:calc(clamp(22px, 6vw, 30px) * var(--font-scale));
+    line-height:2;
+    direction:rtl;
+    color:var(--ivory);
+  }
+  .reading-photo{
+    max-width:100%;
+    max-height:260px;
+    border-radius:10px;
+    display:block;
+  }
+  .reading-clear{
+    position:absolute;
+    top:8px;
+    left:8px;
+    background:rgba(12,30,27,0.7);
+    border:1px solid var(--teal-line);
+    color:var(--ivory-dim);
+    border-radius:8px;
+    width:28px;
+    height:28px;
+    cursor:pointer;
+    font-size:14px;
+  }
+
+  /* bead ring + counter */
+  .ring-wrap{
+    position:relative;
+    margin-top:34px;
+    width:min(78vw, 300px);
+    height:min(78vw, 300px);
+  }
+  .ring-wrap svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .bead-track{ stroke:rgba(255,255,255,0.06); stroke-width:3; fill:none; }
+  .bead-fill{ stroke:var(--gold); stroke-width:3; fill:none; stroke-linecap:round; transition:stroke-dashoffset .25s ease; }
+  .counter-btn{
+    position:absolute;
+    inset:14px;
+    border-radius:50%;
+    border:1px solid var(--teal-line);
+    background:radial-gradient(circle at 50% 35%, #1a423d, #0e2622 75%);
+    color:var(--gold-soft);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .08s ease, box-shadow .2s ease;
+    box-shadow:0 0 0 rgba(201,162,74,0);
+  }
+  .counter-btn:active{ transform:scale(0.96); }
+  .counter-btn.pulse{ box-shadow:0 0 40px rgba(201,162,74,0.55); }
+  .count-num{
+    font-family:'Cormorant Garamond',serif;
+    font-size:64px;
+    font-weight:600;
+    line-height:1;
+  }
+  .count-target{
+    margin-top:6px;
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--ivory-dim);
+  }
+  .count-tap-hint{
+    margin-top:10px;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:rgba(238,230,211,0.35);
+  }
+
+  .actions{
+    width:100%;
+    display:flex;
+    gap:12px;
+    margin-top:30px;
+  }
+  .btn{
+    flex:1;
+    padding:13px 10px;
+    border-radius:12px;
+    border:1px solid var(--teal-line);
+    background:rgba(255,255,255,0.02);
+    color:var(--ivory);
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .btn:hover{ border-color:var(--gold); }
+  .btn.primary{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#1a1204;
+    font-weight:600;
+  }
+  .btn.primary:hover{ background:var(--gold-soft); }
+  .btn.danger{ color:var(--danger); }
+
+  /* settings sheet */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(6,14,12,0.6);
+    z-index:5; display:none;
+  }
+  .sheet-backdrop.open{ display:block; }
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:6;
+    background:var(--bg-1);
+    border-top:1px solid var(--teal-line);
+    border-radius:20px 20px 0 0;
+    padding:22px 20px calc(24px + env(safe-area-inset-bottom));
+    max-width:480px; margin:0 auto;
+    transform:translateY(100%);
+    transition:transform .28s ease;
+    max-height:82vh;
+    overflow-y:auto;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet h3{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px; color:var(--gold-soft); margin:0 0 16px;
+  }
+  .field{ margin-bottom:18px; }
+  .field label{
+    display:block; font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ivory-dim); margin-bottom:8px;
+  }
+  textarea{
+    width:100%; min-height:90px; border-radius:10px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--teal-line);
+    color:var(--ivory); font-family:'Amiri',serif; font-size:18px; direction:rtl;
+    padding:12px; resize:vertical;
+  }
+  input[type="number"]{
+    width:100%; padding:12px; border-radius:10px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--teal-line);
+    color:var(--ivory); font-size:16px; font-family:'Inter';
+  }
+  .file-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 16px; border-radius:10px; border:1px dashed var(--teal-line);
+    color:var(--ivory-dim); font-size:13px; cursor:pointer; width:100%;
+    justify-content:center;
+  }
+  .file-btn:hover{ border-color:var(--gold); color:var(--gold-soft); }
+  input[type="file"]{ display:none; }
+  .sheet-actions{ display:flex; gap:12px; margin-top:22px; }
+  .quick-targets{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .chip{
+    padding:7px 14px; border-radius:999px; border:1px solid var(--teal-line);
+    color:var(--ivory-dim); font-size:13px; cursor:pointer; background:transparent;
+  }
+  .chip.active{ border-color:var(--gold); color:var(--gold-soft); background:rgba(201,162,74,0.08); }
+
+  .lib-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:10px; max-height:220px; overflow-y:auto; }
+  .lib-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:10px;
+    border:1px solid var(--teal-line); background:rgba(255,255,255,0.02);
+    cursor:pointer;
+  }
+  .lib-item:hover{ border-color:var(--gold); }
+  .lib-thumb{
+    width:36px; height:36px; border-radius:8px; flex-shrink:0;
+    object-fit:cover; background:rgba(255,255,255,0.05);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:var(--gold-soft);
+  }
+  .lib-name{ flex:1; font-size:14px; color:var(--ivory); }
+  .lib-del{
+    background:none; border:none; color:var(--ivory-dim);
+    font-size:15px; cursor:pointer; padding:4px 6px;
+  }
+  .lib-del:hover{ color:var(--danger); }
+  .lib-empty{ font-size:13px; color:var(--ivory-dim); font-style:italic; margin-bottom:10px; }
+  .save-row{ display:flex; gap:8px; }
+  .save-row input[type="text"]{
+    flex:1; padding:11px 12px; border-radius:10px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--teal-line);
+    color:var(--ivory); font-size:14px;
+  }
+  .save-row button{
+    padding:11px 16px; border-radius:10px; border:1px solid var(--gold);
+    background:transparent; color:var(--gold-soft); font-size:13px; cursor:pointer;
+    white-space:nowrap;
+  }
+  .save-row button:hover{ background:rgba(201,162,74,0.1); }
+
+  .stats-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:20px;
+  }
+  .stat-box{
+    background:rgba(255,255,255,0.02); border:1px solid var(--teal-line);
+    border-radius:12px; padding:14px 6px; text-align:center;
+  }
+  .stat-num{
+    font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; color:var(--gold-soft);
+    line-height:1.1;
+  }
+  .stat-label{ font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ivory-dim); margin-top:4px; }
+  .bar-chart{
+    display:flex; align-items:flex-end; gap:8px; height:120px; padding-top:10px;
+  }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+  .bar-fill{
+    width:100%; max-width:28px; background:linear-gradient(180deg, var(--gold-soft), var(--gold));
+    border-radius:6px 6px 3px 3px; min-height:3px;
+  }
+  .bar-day{ font-size:10px; color:var(--ivory-dim); text-transform:uppercase; }
+  .bar-val{ font-size:10px; color:var(--ivory-dim); }
+  .header-icons{ display:flex; gap:8px; }
+
+  .text-size-row{
+    position:absolute; top:8px; right:8px;
+    display:flex; gap:4px; z-index:2;
+  }
+  .text-size-btn{
+    width:26px; height:26px; border-radius:7px;
+    border:1px solid var(--teal-line); background:rgba(12,30,27,0.7);
+    color:var(--ivory-dim); font-size:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .text-size-btn:hover{ border-color:var(--gold); color:var(--gold-soft); }
+
+  /* crop overlay */
+  .crop-overlay{
+    position:fixed; inset:0; z-index:20;
+    background:rgba(6,14,12,0.92);
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .crop-overlay.open{ display:flex; }
+  .crop-stage{
+    position:relative;
+    max-width:92vw; max-height:65vh;
+    touch-action:none;
+  }
+  .crop-stage img{
+    display:block; max-width:92vw; max-height:65vh;
+    user-select:none; -webkit-user-drag:none;
+  }
+  .crop-box{
+    position:absolute;
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 2000px rgba(6,14,12,0.72);
+    cursor:move;
+    touch-action:none;
+  }
+  .crop-handle{
+    position:absolute;
+    width:26px; height:26px;
+    background:var(--gold);
+    border-radius:50%;
+    border:2px solid var(--bg-0);
+    touch-action:none;
+  }
+  .crop-handle.tl{ left:-13px; top:-13px; cursor:nwse-resize; }
+  .crop-handle.tr{ right:-13px; top:-13px; cursor:nesw-resize; }
+  .crop-handle.bl{ left:-13px; bottom:-13px; cursor:nesw-resize; }
+  .crop-handle.br{ right:-13px; bottom:-13px; cursor:nwse-resize; }
+  .crop-reset-btn{
+    margin-top:10px;
+    background:none; border:1px solid var(--teal-line); color:var(--ivory-dim);
+    border-radius:8px; padding:8px 14px; font-size:12px; cursor:pointer;
+  }
+  .crop-reset-btn:hover{ border-color:var(--gold); color:var(--gold-soft); }
+  .crop-hint{
+    margin-top:16px; font-size:12px; color:var(--ivory-dim); text-align:center;
+  }
+  .crop-actions{
+    display:flex; gap:10px; margin-top:16px; width:100%; max-width:420px;
+    flex-wrap:wrap;
+  }
+  .crop-actions .btn{ flex:1; min-width:100px; font-size:13px; padding:12px 8px; }
+
+  input[type="time"]{
+    padding:11px 12px; border-radius:10px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--teal-line);
+    color:var(--ivory); font-size:14px; font-family:'Inter';
+  }
+  .reminder-row{ display:flex; gap:8px; }
+  .reminder-row input[type="text"]{
+    flex:1; padding:11px 12px; border-radius:10px;
+    background:rgba(255,255,255,0.03); border:1px solid var(--teal-line);
+    color:var(--ivory); font-size:14px;
+  }
+  .perm-note{
+    font-size:12px; color:var(--ivory-dim); margin-top:10px;
+    background:rgba(255,255,255,0.02); border:1px solid var(--teal-line);
+    border-radius:10px; padding:10px 12px;
+  }
+  .perm-note button{
+    background:none; border:1px solid var(--gold); color:var(--gold-soft);
+    border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; margin-top:8px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">NO Ads Tasbih<span>Dhikr Counter</span></div>
+    <div class="header-icons">
+      <button class="icon-btn" id="historyBtn" aria-label="View your dhikr history and streaks">📊</button>
+      <button class="icon-btn" id="libraryQuickBtn" aria-label="Open saved dhikr list">📖</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Open reading &amp; count settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="reading-panel empty" id="readingPanel">
+    Paste Arabic text or add a photo from the settings panel to read while you count.
+  </div>
+
+  <div class="ring-wrap">
+    <svg viewBox="0 0 300 300">
+      <circle class="bead-track" cx="150" cy="150" r="140"/>
+      <circle class="bead-fill" id="beadFill" cx="150" cy="150" r="140"/>
+    </svg>
+    <div class="counter-btn" id="counterBtn" role="button" tabindex="0" aria-label="Tap to count">
+      <div class="count-num" id="countNum">0</div>
+      <div class="count-target" id="countTarget">of 33</div>
+      <div class="count-tap-hint">tap anywhere in the circle</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn danger" id="resetBtn">Reset</button>
+    <button class="btn" id="undoBtn">Undo</button>
+    <button class="btn primary" id="settingsBtn2">Settings</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet">
+  <h3>Reading &amp; Count</h3>
+
+  <div class="field">
+    <label>Saved dhikr — tap to load</label>
+    <div class="lib-list" id="libList"></div>
+    <div class="save-row">
+      <input type="text" id="saveNameInput" placeholder="Name this reading (e.g. SubhanAllah)">
+      <button id="saveLibBtn">Save</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="arabicInput">Paste Arabic text</label>
+    <textarea id="arabicInput" placeholder="سُبْحَانَ اللَّهِ"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Or add a photo to read from</label>
+    <label class="file-btn" for="photoInput">📷 Choose photo</label>
+    <input type="file" id="photoInput" accept="image/*">
+    <div id="photoName" style="margin-top:8px; font-size:12px; color:var(--ivory-dim);"></div>
+  </div>
+
+  <div class="field">
+    <label for="targetInput">Custom target number (beeps when reached)</label>
+    <input type="number" id="targetInput" min="1" value="33">
+    <div class="quick-targets">
+      <button class="chip" data-t="33">33</button>
+      <button class="chip" data-t="99">99</button>
+      <button class="chip" data-t="100">100</button>
+      <button class="chip" data-t="1000">1000</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Dhikr reminders</label>
+    <div class="lib-list" id="reminderList"></div>
+    <div class="reminder-row">
+      <input type="time" id="reminderTime" value="08:00">
+      <input type="text" id="reminderLabel" placeholder="Label (e.g. Morning Azkar)">
+      <button id="addReminderBtn" style="padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold-soft);font-size:13px;cursor:pointer;white-space:nowrap;">Add</button>
+    </div>
+    <div class="perm-note" id="permNote" style="display:none;">
+      Notifications are off, so reminders can't alert you. <br>
+      <button id="enableNotifBtn">Enable notifications</button>
+    </div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="btn" id="closeSheetBtn">Cancel</button>
+    <button class="btn primary" id="saveSheetBtn">Save</button>
+  </div>
+</div>
+
+<div class="sheet" id="historySheet">
+  <h3>Your Progress</h3>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-label">Day streak</div></div>
+    <div class="stat-box"><div class="stat-num" id="statBest">0</div><div class="stat-label">Best streak</div></div>
+    <div class="stat-box"><div class="stat-num" id="statToday">0</div><div class="stat-label">Today</div></div>
+    <div class="stat-box"><div class="stat-num" id="statWeek">0</div><div class="stat-label">This week</div></div>
+    <div class="stat-box"><div class="stat-num" id="statAllTime">0</div><div class="stat-label">All-time</div></div>
+    <div class="stat-box"><div class="stat-num" id="statAvg">0</div><div class="stat-label">Daily avg</div></div>
+  </div>
+  <div class="field">
+    <label>Last 7 days</label>
+    <div class="bar-chart" id="barChart"></div>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn primary" id="closeHistoryBtn">Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="librarySheet">
+  <h3>Saved Dhikr</h3>
+  <div class="lib-list" id="quickLibList"></div>
+  <div class="perm-note" style="margin-top:4px;">Add or delete saved dhikr from Settings (⚙).</div>
+  <div class="sheet-actions">
+    <button class="btn primary" id="closeLibraryBtn">Close</button>
+  </div>
+</div>
+
+<div class="crop-overlay" id="cropOverlay">
+  <div class="crop-stage" id="cropStage">
+    <img id="cropImg" alt="Photo to crop">
+    <div class="crop-box" id="cropBox">
+      <div class="crop-handle tl" id="cropHandleTL"></div>
+      <div class="crop-handle tr" id="cropHandleTR"></div>
+      <div class="crop-handle bl" id="cropHandleBL"></div>
+      <div class="crop-handle br" id="cropHandleBR"></div>
+    </div>
+  </div>
+  <div class="crop-hint">Drag inside the box to move it, drag a corner dot to resize.</div>
+  <div class="crop-actions">
+    <button class="btn" id="cropCancelBtn">Cancel</button>
+    <button class="btn" id="cropFullBtn">Use Full Photo</button>
+    <button class="btn primary" id="cropConfirmBtn">Crop &amp; Use</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // All app data is stored right here on the phone, in the browser/app's own
+  // local storage — nothing is ever sent to a server. Falls back to an
+  // in-memory store only if the device blocks local storage entirely (e.g.
+  // certain private-browsing modes), so the app still runs for that session.
+  const memoryFallback = {};
+  let storageOK = true;
+  try{
+    const testKey = '__sebha_test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+  }catch(e){ storageOK = false; }
+
+  const deviceStorage = {
+    async get(key){
+      if (storageOK){
+        const v = localStorage.getItem(key);
+        return v === null ? null : { key, value: v };
+      }
+      return (key in memoryFallback) ? { key, value: memoryFallback[key] } : null;
+    },
+    async set(key, value){
+      if (storageOK){
+        localStorage.setItem(key, value);
+      } else {
+        memoryFallback[key] = value;
+      }
+      return { key, value };
+    }
+  };
+
+  let state = {
+    count: 0,
+    target: 33,
+    arabicText: "",
+    photoData: null,
+    fontScale: 1
+  };
+  let history = [];
+  let library = []; // [{id, name, type:'text'|'photo', content}]
+  let reminders = []; // [{id, time:'HH:MM', label, lastFired:'YYYY-MM-DD'}]
+  let dhikrHistory = {}; // { 'YYYY-MM-DD': count }
+
+  const countNum = document.getElementById('countNum');
+  const countTarget = document.getElementById('countTarget');
+  const counterBtn = document.getElementById('counterBtn');
+  const beadFill = document.getElementById('beadFill');
+  const readingPanel = document.getElementById('readingPanel');
+  const sheet = document.getElementById('sheet');
+  const sheetBackdrop = document.getElementById('sheetBackdrop');
+  const arabicInput = document.getElementById('arabicInput');
+  const targetInput = document.getElementById('targetInput');
+  const photoInput = document.getElementById('photoInput');
+  const photoName = document.getElementById('photoName');
+  const libList = document.getElementById('libList');
+  const quickLibList = document.getElementById('quickLibList');
+  const libraryQuickBtn = document.getElementById('libraryQuickBtn');
+  const librarySheet = document.getElementById('librarySheet');
+  const closeLibraryBtn = document.getElementById('closeLibraryBtn');
+  const saveNameInput = document.getElementById('saveNameInput');
+  const saveLibBtn = document.getElementById('saveLibBtn');
+  const reminderList = document.getElementById('reminderList');
+  const reminderTime = document.getElementById('reminderTime');
+  const reminderLabel = document.getElementById('reminderLabel');
+  const addReminderBtn = document.getElementById('addReminderBtn');
+  const permNote = document.getElementById('permNote');
+  const enableNotifBtn = document.getElementById('enableNotifBtn');
+  const historyBtn = document.getElementById('historyBtn');
+  const historySheet = document.getElementById('historySheet');
+  const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+  const statStreak = document.getElementById('statStreak');
+  const statBest = document.getElementById('statBest');
+  const statToday = document.getElementById('statToday');
+  const statWeek = document.getElementById('statWeek');
+  const statAllTime = document.getElementById('statAllTime');
+  const statAvg = document.getElementById('statAvg');
+  const barChart = document.getElementById('barChart');
+  const cropOverlay = document.getElementById('cropOverlay');
+  const cropStage = document.getElementById('cropStage');
+  const cropImg = document.getElementById('cropImg');
+  const cropBox = document.getElementById('cropBox');
+  const cropHandleTL = document.getElementById('cropHandleTL');
+  const cropHandleTR = document.getElementById('cropHandleTR');
+  const cropHandleBL = document.getElementById('cropHandleBL');
+  const cropHandleBR = document.getElementById('cropHandleBR');
+  const cropCancelBtn = document.getElementById('cropCancelBtn');
+  const cropFullBtn = document.getElementById('cropFullBtn');
+  const cropConfirmBtn = document.getElementById('cropConfirmBtn');
+
+  const RING_CIRC = 2 * Math.PI * 140;
+  beadFill.style.strokeDasharray = RING_CIRC;
+
+  function renderReading(){
+    if (state.photoData){
+      readingPanel.classList.remove('empty');
+      readingPanel.innerHTML = '<button class="reading-clear" id="clearReading" aria-label="Clear reading content">✕</button><img class="reading-photo" src="'+state.photoData+'" alt="Uploaded reading material">';
+      document.getElementById('clearReading').onclick = ()=>{ state.photoData=null; state.arabicText=""; renderReading(); persist(); };
+    } else if (state.arabicText && state.arabicText.trim()){
+      readingPanel.classList.remove('empty');
+      readingPanel.innerHTML = '<button class="reading-clear" id="clearReading" aria-label="Clear reading content">✕</button>'
+        + '<div class="text-size-row"><button class="text-size-btn" id="fontSmaller" aria-label="Smaller text">A−</button><button class="text-size-btn" id="fontBigger" aria-label="Larger text">A+</button></div>'
+        + '<div class="reading-arabic">'+escapeHtml(state.arabicText)+'</div>';
+      document.getElementById('clearReading').onclick = ()=>{ state.arabicText=""; renderReading(); persist(); };
+      document.getElementById('fontSmaller').onclick = ()=> adjustFontScale(-0.15);
+      document.getElementById('fontBigger').onclick = ()=> adjustFontScale(0.15);
+    } else {
+      readingPanel.classList.add('empty');
+      readingPanel.textContent = 'Paste Arabic text or add a photo from the settings panel to read while you count.';
+    }
+  }
+
+  function adjustFontScale(delta){
+    state.fontScale = Math.min(2, Math.max(1, Math.round((state.fontScale + delta) * 100) / 100));
+    document.documentElement.style.setProperty('--font-scale', state.fontScale);
+    persist();
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function renderCounter(){
+    countNum.textContent = state.count;
+    countTarget.textContent = 'of ' + state.target;
+    const progress = Math.min(state.count / state.target, 1);
+    beadFill.style.strokeDashoffset = RING_CIRC * (1 - progress);
+  }
+
+  function beep(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.55);
+    }catch(e){ /* audio unavailable */ }
+  }
+
+  function tap(){
+    history.push(state.count);
+    if (history.length > 200) history.shift();
+    state.count += 1;
+    const reachedTarget = state.count > 0 && state.count % state.target === 0;
+    renderCounter();
+    recordTap();
+    if (navigator.vibrate) navigator.vibrate(reachedTarget ? [80,60,80,60,80] : 15);
+    if (reachedTarget){
+      beep();
+      counterBtn.classList.add('pulse');
+      setTimeout(()=>counterBtn.classList.remove('pulse'), 500);
+    }
+    persist();
+  }
+
+  counterBtn.addEventListener('click', tap);
+  counterBtn.addEventListener('keydown', (e)=>{
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tap(); }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    if (state.count === 0) return;
+    history.push(state.count);
+    state.count = 0;
+    renderCounter();
+    persist();
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', ()=>{
+    if (history.length === 0) return;
+    state.count = history.pop();
+    renderCounter();
+    recordUndo();
+    persist();
+  });
+
+  function openSheet(){
+    arabicInput.value = state.arabicText || "";
+    targetInput.value = state.target;
+    photoName.textContent = state.photoData ? 'Photo attached' : '';
+    renderLibrary();
+    renderReminders();
+    sheet.classList.add('open');
+    sheetBackdrop.classList.add('open');
+  }
+  function closeSheet(){
+    sheet.classList.remove('open');
+    sheetBackdrop.classList.remove('open');
+  }
+  document.getElementById('settingsBtn').addEventListener('click', openSheet);
+  document.getElementById('settingsBtn2').addEventListener('click', openSheet);
+  document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+  sheetBackdrop.addEventListener('click', ()=>{ closeSheet(); closeHistory(); closeLibrarySheet(); });
+
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{ targetInput.value = chip.dataset.t; });
+  });
+
+  let pendingPhoto = null;
+  let cropFileName = "";
+
+  photoInput.addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if (!file) return;
+    cropFileName = file.name;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      cropImg.onload = ()=> openCropOverlay();
+      cropImg.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function resetCropToFull(){
+    const stageRect = cropStage.getBoundingClientRect();
+    const imgRect = cropImg.getBoundingClientRect();
+    const left = imgRect.left - stageRect.left;
+    const top = imgRect.top - stageRect.top;
+    cropBox.style.width = imgRect.width + 'px';
+    cropBox.style.height = imgRect.height + 'px';
+    cropBox.style.left = left + 'px';
+    cropBox.style.top = top + 'px';
+  }
+
+  function openCropOverlay(){
+    cropOverlay.classList.add('open');
+    // Start with the crop box covering the whole photo — nothing is cut off
+    // unless the person deliberately shrinks it.
+    requestAnimationFrame(resetCropToFull);
+  }
+
+  function closeCropOverlay(){
+    cropOverlay.classList.remove('open');
+    photoInput.value = "";
+  }
+
+  // --- Crop box dragging (move + 4-corner resize) ---
+  let dragMode = null; // 'move' | 'resize' | null
+  let dragCorner = null; // 'tl' | 'tr' | 'bl' | 'br'
+  let dragStart = null;
+
+  cropBox.addEventListener('pointerdown', (e)=>{
+    if (e.target.classList.contains('crop-handle')) return; // handled separately
+    dragMode = 'move';
+    dragStart = {
+      x: e.clientX, y: e.clientY,
+      left: cropBox.offsetLeft, top: cropBox.offsetTop
+    };
+    cropBox.setPointerCapture(e.pointerId);
+  });
+
+  function startResize(corner){
+    return (e)=>{
+      e.stopPropagation();
+      dragMode = 'resize';
+      dragCorner = corner;
+      dragStart = {
+        x: e.clientX, y: e.clientY,
+        left: cropBox.offsetLeft, top: cropBox.offsetTop,
+        width: cropBox.offsetWidth, height: cropBox.offsetHeight
+      };
+      e.target.setPointerCapture(e.pointerId);
+    };
+  }
+  cropHandleTL.addEventListener('pointerdown', startResize('tl'));
+  cropHandleTR.addEventListener('pointerdown', startResize('tr'));
+  cropHandleBL.addEventListener('pointerdown', startResize('bl'));
+  cropHandleBR.addEventListener('pointerdown', startResize('br'));
+
+  const MIN_SIZE = 40;
+
+  cropStage.addEventListener('pointermove', (e)=>{
+    if (!dragMode) return;
+    const stageRect = cropStage.getBoundingClientRect();
+    const imgRect = cropImg.getBoundingClientRect();
+    // Clamp everything to the rendered image bounds, in stage-local coordinates.
+    const boundLeft = imgRect.left - stageRect.left;
+    const boundTop = imgRect.top - stageRect.top;
+    const boundRight = boundLeft + imgRect.width;
+    const boundBottom = boundTop + imgRect.height;
+
+    if (dragMode === 'move'){
+      let newLeft = dragStart.left + (e.clientX - dragStart.x);
+      let newTop = dragStart.top + (e.clientY - dragStart.y);
+      newLeft = Math.max(boundLeft, Math.min(newLeft, boundRight - cropBox.offsetWidth));
+      newTop = Math.max(boundTop, Math.min(newTop, boundBottom - cropBox.offsetHeight));
+      cropBox.style.left = newLeft + 'px';
+      cropBox.style.top = newTop + 'px';
+    } else if (dragMode === 'resize'){
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      let { left, top, width, height } = dragStart;
+
+      if (dragCorner === 'br'){
+        width = Math.min(dragStart.width + dx, boundRight - left);
+        height = Math.min(dragStart.height + dy, boundBottom - top);
+      } else if (dragCorner === 'bl'){
+        width = Math.min(dragStart.width - dx, dragStart.left + dragStart.width - boundLeft);
+        left = dragStart.left + dragStart.width - width;
+        height = Math.min(dragStart.height + dy, boundBottom - top);
+      } else if (dragCorner === 'tr'){
+        width = Math.min(dragStart.width + dx, boundRight - left);
+        height = Math.min(dragStart.height - dy, dragStart.top + dragStart.height - boundTop);
+        top = dragStart.top + dragStart.height - height;
+      } else if (dragCorner === 'tl'){
+        width = Math.min(dragStart.width - dx, dragStart.left + dragStart.width - boundLeft);
+        left = dragStart.left + dragStart.width - width;
+        height = Math.min(dragStart.height - dy, dragStart.top + dragStart.height - boundTop);
+        top = dragStart.top + dragStart.height - height;
+      }
+
+      width = Math.max(MIN_SIZE, width);
+      height = Math.max(MIN_SIZE, height);
+      cropBox.style.left = left + 'px';
+      cropBox.style.top = top + 'px';
+      cropBox.style.width = width + 'px';
+      cropBox.style.height = height + 'px';
+    }
+  });
+
+  function endDrag(){ dragMode = null; dragCorner = null; dragStart = null; }
+  cropBox.addEventListener('pointerup', endDrag);
+  cropBox.addEventListener('pointercancel', endDrag);
+  [cropHandleTL, cropHandleTR, cropHandleBL, cropHandleBR].forEach(h=>{
+    h.addEventListener('pointerup', endDrag);
+    h.addEventListener('pointercancel', endDrag);
+  });
+
+  cropCancelBtn.addEventListener('click', closeCropOverlay);
+  cropFullBtn.addEventListener('click', resetCropToFull);
+
+  cropConfirmBtn.addEventListener('click', ()=>{
+    const stageRect = cropStage.getBoundingClientRect();
+    const imgRect = cropImg.getBoundingClientRect();
+    // Position of the crop box relative to the rendered image (not the stage,
+    // since the image is centered within the stage and may be narrower than it).
+    const boxLeft = (stageRect.left + cropBox.offsetLeft) - imgRect.left;
+    const boxTop = (stageRect.top + cropBox.offsetTop) - imgRect.top;
+    const scaleX = cropImg.naturalWidth / imgRect.width;
+    const scaleY = cropImg.naturalHeight / imgRect.height;
+
+    const sx = Math.max(0, boxLeft * scaleX);
+    const sy = Math.max(0, boxTop * scaleY);
+    const sw = Math.min(cropImg.naturalWidth - sx, cropBox.offsetWidth * scaleX);
+    const sh = Math.min(cropImg.naturalHeight - sy, cropBox.offsetHeight * scaleY);
+
+    const maxOut = 1000;
+    const outScale = Math.min(1, maxOut / sw);
+    const canvas = document.createElement('canvas');
+    canvas.width = sw * outScale;
+    canvas.height = sh * outScale;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+    pendingPhoto = canvas.toDataURL('image/jpeg', 0.8);
+    photoName.textContent = (cropFileName || 'Photo') + ' — cropped, ready to save';
+    closeCropOverlay();
+  });
+
+  document.getElementById('saveSheetBtn').addEventListener('click', async ()=>{
+    const t = parseInt(targetInput.value, 10);
+    state.target = (t && t > 0) ? t : 33;
+    if (pendingPhoto){
+      state.photoData = pendingPhoto;
+      state.arabicText = "";
+    } else if (arabicInput.value.trim()){
+      state.arabicText = arabicInput.value;
+      state.photoData = null;
+    }
+    pendingPhoto = null;
+    renderReading();
+    renderCounter();
+    closeSheet();
+    await persist();
+  });
+
+  function renderLibraryInto(container){
+    if (!library.length){
+      container.innerHTML = '<div class="lib-empty">No saved dhikr yet — save one in Settings.</div>';
+      return;
+    }
+    container.innerHTML = library.map(item => {
+      const thumb = item.type === 'photo'
+        ? '<img class="lib-thumb" src="'+item.content+'" alt="">'
+        : '<div class="lib-thumb">﴾</div>';
+      return '<div class="lib-item" data-id="'+item.id+'">'
+        + thumb
+        + '<div class="lib-name">'+escapeHtml(item.name)+'</div>'
+        + '<button class="lib-del" data-id="'+item.id+'" aria-label="Delete '+escapeHtml(item.name)+'">✕</button>'
+        + '</div>';
+    }).join('');
+
+    container.querySelectorAll('.lib-item').forEach(el=>{
+      el.addEventListener('click', (e)=>{
+        if (e.target.classList.contains('lib-del')) return;
+        applyLibraryItem(el.dataset.id);
+      });
+    });
+    container.querySelectorAll('.lib-del').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        deleteLibraryItem(btn.dataset.id);
+      });
+    });
+  }
+
+  function renderLibrary(){
+    renderLibraryInto(libList);
+    renderLibraryInto(quickLibList);
+  }
+
+  function applyLibraryItem(id){
+    const item = library.find(i => i.id === id);
+    if (!item) return;
+    if (item.type === 'photo'){
+      state.photoData = item.content;
+      state.arabicText = "";
+    } else {
+      state.arabicText = item.content;
+      state.photoData = null;
+    }
+    renderReading();
+    persist();
+    closeSheet();
+    closeLibrarySheet();
+  }
+
+  async function deleteLibraryItem(id){
+    library = library.filter(i => i.id !== id);
+    renderLibrary();
+    await persistLibrary();
+  }
+
+  async function saveCurrentToLibrary(){
+    const name = saveNameInput.value.trim();
+    if (!name) { saveNameInput.focus(); return; }
+    let type, content;
+    if (pendingPhoto){
+      type = 'photo'; content = pendingPhoto;
+    } else if (state.photoData && !arabicInput.value.trim()){
+      type = 'photo'; content = state.photoData;
+    } else if (arabicInput.value.trim()){
+      type = 'text'; content = arabicInput.value.trim();
+    } else {
+      return; // nothing to save
+    }
+    library.push({ id: Date.now().toString(36), name, type, content });
+    saveNameInput.value = "";
+    renderLibrary();
+    await persistLibrary();
+  }
+
+  async function persistLibrary(){
+    try{
+      await deviceStorage.set('sebha-library', JSON.stringify(library));
+    }catch(e){ /* storage unavailable */ }
+  }
+
+  async function loadLibrary(){
+    try{
+      const res = await deviceStorage.get('sebha-library');
+      if (res && res.value) library = JSON.parse(res.value);
+    }catch(e){ /* no saved library yet */ }
+    renderLibrary();
+  }
+
+  saveLibBtn.addEventListener('click', saveCurrentToLibrary);
+
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  function updatePermNote(){
+    if ('Notification' in window && Notification.permission !== 'granted' && reminders.length){
+      permNote.style.display = 'block';
+    } else {
+      permNote.style.display = 'none';
+    }
+  }
+
+  function renderReminders(){
+    updatePermNote();
+    if (!reminders.length){
+      reminderList.innerHTML = '<div class="lib-empty">No reminders set.</div>';
+      return;
+    }
+    reminderList.innerHTML = reminders.map(r =>
+      '<div class="lib-item" data-id="'+r.id+'">'
+      + '<div class="lib-thumb">⏰</div>'
+      + '<div class="lib-name">'+r.time+' — '+escapeHtml(r.label || 'Dhikr time')+'</div>'
+      + '<button class="lib-del" data-id="'+r.id+'" aria-label="Delete reminder">✕</button>'
+      + '</div>'
+    ).join('');
+    reminderList.querySelectorAll('.lib-del').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        deleteReminder(btn.dataset.id);
+      });
+    });
+  }
+
+  async function addReminder(){
+    const time = reminderTime.value;
+    if (!time) return;
+    const label = reminderLabel.value.trim();
+    reminders.push({ id: Date.now().toString(36), time, label, lastFired: null });
+    reminderLabel.value = "";
+    renderReminders();
+    await persistReminders();
+    if ('Notification' in window && Notification.permission === 'default'){
+      requestNotifPermission();
+    }
+  }
+
+  async function deleteReminder(id){
+    reminders = reminders.filter(r => r.id !== id);
+    renderReminders();
+    await persistReminders();
+  }
+
+  function requestNotifPermission(){
+    if (!('Notification' in window)) return;
+    Notification.requestPermission().then(()=> updatePermNote());
+  }
+
+  async function fireReminder(reminder){
+    const title = 'NO Ads Tasbih';
+    const body = reminder.label ? reminder.label : 'Time for dhikr';
+    try{
+      if ('serviceWorker' in navigator){
+        const reg = await navigator.serviceWorker.ready;
+        reg.showNotification(title, {
+          body,
+          icon: 'icon-192.png',
+          badge: 'icon-192.png',
+          vibrate: [100,50,100],
+          tag: 'sebha-reminder-' + reminder.id
+        });
+      } else if ('Notification' in window && Notification.permission === 'granted'){
+        new Notification(title, { body });
+      }
+    }catch(e){ /* notifications unavailable */ }
+    if (navigator.vibrate) navigator.vibrate([100,50,100]);
+  }
+
+  async function checkReminders(){
+    if (!reminders.length) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const today = todayStr();
+    let changed = false;
+    for (const r of reminders){
+      if (r.time === hhmm && r.lastFired !== today){
+        fireReminder(r);
+        r.lastFired = today;
+        changed = true;
+      }
+    }
+    if (changed) await persistReminders();
+  }
+
+  async function persistReminders(){
+    try{
+      await deviceStorage.set('sebha-reminders', JSON.stringify(reminders));
+    }catch(e){ /* storage unavailable */ }
+  }
+
+  async function loadReminders(){
+    try{
+      const res = await deviceStorage.get('sebha-reminders');
+      if (res && res.value) reminders = JSON.parse(res.value);
+    }catch(e){ /* no saved reminders yet */ }
+    renderReminders();
+  }
+
+  addReminderBtn.addEventListener('click', addReminder);
+  enableNotifBtn.addEventListener('click', requestNotifPermission);
+
+  // Check every 20s while the app is open/foregrounded; also catches up
+  // immediately whenever the tab regains focus (e.g. reopened from home screen).
+  setInterval(checkReminders, 20000);
+  document.addEventListener('visibilitychange', ()=>{
+    if (document.visibilityState === 'visible') checkReminders();
+  });
+
+  function dateKey(d){
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  async function persistDhikrHistory(){
+    try{
+      await deviceStorage.set('sebha-dhikr-history', JSON.stringify(dhikrHistory));
+    }catch(e){ /* storage unavailable */ }
+  }
+
+  async function loadDhikrHistory(){
+    try{
+      const res = await deviceStorage.get('sebha-dhikr-history');
+      if (res && res.value) dhikrHistory = JSON.parse(res.value);
+    }catch(e){ /* no history yet */ }
+  }
+
+  function recordTap(){
+    const key = dateKey(new Date());
+    dhikrHistory[key] = (dhikrHistory[key] || 0) + 1;
+    persistDhikrHistory();
+  }
+
+  function recordUndo(){
+    const key = dateKey(new Date());
+    if (dhikrHistory[key] > 0){
+      dhikrHistory[key] -= 1;
+      persistDhikrHistory();
+    }
+  }
+
+  function computeStreak(){
+    const todayKey = dateKey(new Date());
+    let cursor = new Date();
+    let streak = 0;
+    let guard = 0;
+    while (guard < 3650){
+      const key = dateKey(cursor);
+      const val = dhikrHistory[key] || 0;
+      if (val > 0){
+        streak++;
+      } else if (key === todayKey){
+        // today not done yet — don't break, don't count, just move on
+      } else {
+        break;
+      }
+      cursor.setDate(cursor.getDate() - 1);
+      guard++;
+    }
+    return streak;
+  }
+
+  function computeBestStreak(){
+    const days = Object.keys(dhikrHistory).filter(k => dhikrHistory[k] > 0).sort();
+    if (!days.length) return 0;
+    let best = 1, run = 1;
+    for (let i = 1; i < days.length; i++){
+      const prev = new Date(days[i-1]);
+      const cur = new Date(days[i]);
+      const diff = Math.round((cur - prev) / 86400000);
+      if (diff === 1){ run++; } else { run = 1; }
+      if (run > best) best = run;
+    }
+    return best;
+  }
+
+  function renderStats(){
+    const todayKey = dateKey(new Date());
+    const today = dhikrHistory[todayKey] || 0;
+    let week = 0;
+    const chartData = [];
+    for (let i = 6; i >= 0; i--){
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = dateKey(d);
+      const val = dhikrHistory[key] || 0;
+      week += val;
+      chartData.push({ label: d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0,2), val });
+    }
+    const allTime = Object.values(dhikrHistory).reduce((a,b) => a+b, 0);
+    const activeDays = Object.values(dhikrHistory).filter(v => v > 0).length;
+    const avg = activeDays ? Math.round(allTime / activeDays) : 0;
+
+    statStreak.textContent = computeStreak();
+    statBest.textContent = computeBestStreak();
+    statToday.textContent = today;
+    statWeek.textContent = week;
+    statAllTime.textContent = allTime;
+    statAvg.textContent = avg;
+
+    const maxVal = Math.max(1, ...chartData.map(c => c.val));
+    barChart.innerHTML = chartData.map(c =>
+      '<div class="bar-col">'
+      + '<div class="bar-val">'+c.val+'</div>'
+      + '<div class="bar-fill" style="height:'+Math.max(3, (c.val/maxVal)*90)+'px;"></div>'
+      + '<div class="bar-day">'+c.label+'</div>'
+      + '</div>'
+    ).join('');
+  }
+
+  function openHistory(){
+    renderStats();
+    historySheet.classList.add('open');
+    sheetBackdrop.classList.add('open');
+  }
+  function closeHistory(){
+    historySheet.classList.remove('open');
+    sheetBackdrop.classList.remove('open');
+  }
+  historyBtn.addEventListener('click', openHistory);
+  closeHistoryBtn.addEventListener('click', closeHistory);
+
+  function openLibrarySheet(){
+    renderLibraryInto(quickLibList);
+    librarySheet.classList.add('open');
+    sheetBackdrop.classList.add('open');
+  }
+  function closeLibrarySheet(){
+    librarySheet.classList.remove('open');
+    sheetBackdrop.classList.remove('open');
+  }
+  libraryQuickBtn.addEventListener('click', openLibrarySheet);
+  closeLibraryBtn.addEventListener('click', closeLibrarySheet);
+
+  async function persist(){
+    try{
+      await deviceStorage.set('sebha-state', JSON.stringify(state));
+    }catch(e){ /* storage unavailable, continue in-memory */ }
+  }
+
+  async function load(){
+    try{
+      const res = await deviceStorage.get('sebha-state');
+      if (res && res.value){
+        const saved = JSON.parse(res.value);
+        state = Object.assign(state, saved);
+      }
+    }catch(e){ /* no saved state yet */ }
+    await loadLibrary();
+    await loadReminders();
+    await loadDhikrHistory();
+    document.documentElement.style.setProperty('--font-scale', state.fontScale || 1);
+    renderReading();
+    renderCounter();
+    checkReminders();
+  }
+
+  load();
+
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('sw.js').catch(()=>{ /* offline caching optional */ });
+    });
+  }
+})();
+</script>
+</body>
+</html>
